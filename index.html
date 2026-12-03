@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassPulse Accessible Quiz — CompTIA Core 1 Module 1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Skip to Main Content Link (Visible on Keyboard Focus) -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-5 focus:py-3 focus:rounded-xl focus:bg-indigo-700 focus:text-white focus:font-bold focus:shadow-lg focus:outline-none focus:ring-4 focus:ring-amber-400">
+        Skip to main quiz content
+    </a>
+
+    <!-- Screen Reader Live Announcer Regions -->
+    <div id="sr-announcer-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="sr-announcer-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+                    <i class="fa-solid fa-chalkboard-user text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">ClassPulse Quiz</h1>
+                    <p class="text-xs text-slate-600">CompTIA Core 1 • Module 1 (Accessible)</p>
+                </div>
+            </div>
+
+            <!-- Live Score & Controls -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Live Score Pill -->
+                <div role="status" aria-label="Current quiz score" class="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-xl flex items-center gap-2 text-sm font-semibold">
+                    <i class="fa-solid fa-star text-amber-600" aria-hidden="true"></i>
+                    <span class="text-slate-700">Score:</span>
+                    <span id="live-score" class="text-indigo-700 font-bold">0</span>
+                    <span class="text-slate-500" aria-hidden="true">/</span>
+                    <span class="sr-only">correct out of</span>
+                    <span id="answered-count" class="text-slate-800">0</span>
+                    <span class="sr-only">questions answered</span>
+                </div>
+
+                <!-- Keyboard Shortcuts Help Button -->
+                <button type="button" id="shortcuts-btn" onclick="openShortcutsModal()" aria-label="View keyboard shortcuts" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition flex items-center gap-1.5 text-sm font-medium focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-keyboard text-indigo-600" aria-hidden="true"></i>
+                    <span class="hidden xl:inline">Shortcuts</span>
+                </button>
+
+                <!-- Presentation Font Size Toggle -->
+                <button type="button" id="toggle-projector-btn" onclick="toggleProjectorMode()" aria-pressed="false" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition flex items-center gap-1.5 text-sm font-medium focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-tv text-indigo-600" aria-hidden="true"></i>
+                    <span class="hidden lg:inline">Projector Size</span>
+                    <span class="sr-only lg:hidden">Toggle Projector Text Size</span>
+                </button>
+
+                <!-- Manage / Import Questions Button -->
+                <button type="button" id="manage-btn" onclick="openManageModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    <span>Manage (<span id="header-total-q">30</span><span class="sr-only"> questions</span>)</span>
+                </button>
+            </div>
+        </div>
+        <!-- Accessible Progress Bar -->
+        <div role="progressbar" id="quiz-progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="30" aria-valuenow="1" class="w-full bg-slate-200 h-2">
+            <div id="progress-bar-fill" class="bg-indigo-600 h-2 transition-all duration-300" style="width: 3.33%;"></div>
+        </div>
+    </header>
+
+    <!-- Visual Toast Notification Banner -->
+    <div id="toast-container" aria-hidden="true" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Content Area -->
+    <main id="main-content" tabindex="-1" class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col focus:outline-none">
+
+        <!-- Quiz Active View -->
+        <div id="quiz-view" class="flex flex-col gap-6">
+            
+            <!-- Question Toolbar: Counter, Jump Selector, Shuffle -->
+            <nav aria-label="Question navigation tools" class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:px-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span id="question-counter-badge" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold text-sm border border-indigo-200">
+                        Question 1 of 30
+                    </span>
+                    <span id="question-status-pill" class="hidden px-2.5 py-0.5 rounded-md text-xs font-bold"></span>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Jump to Question Dropdown -->
+                    <div class="flex items-center gap-2">
+                        <label for="jump-select" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Jump to:</label>
+                        <select id="jump-select" onchange="jumpToQuestion(this.value)" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 px-3 py-1.5 font-medium cursor-pointer max-w-[200px] sm:max-w-[260px]">
+                            <option value="0">Q1</option>
+                        </select>
+                    </div>
+
+                    <!-- Shuffle Toggle -->
+                    <button type="button" onclick="shuffleQuestions()" aria-label="Shuffle question order" title="Shuffle Question Order" class="p-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 transition text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Question Card -->
+            <section aria-labelledby="question-heading" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Question Prompt -->
+                <div class="p-6 sm:p-8 border-b border-slate-200">
+                    <h2 id="question-heading" tabindex="-1" class="text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-lg">
+                        Loading question...
+                    </h2>
+                    <p id="keyboard-hint-text" class="text-xs text-slate-600 mt-2">
+                        Use Arrow keys or keys A through D to choose an option, then press Enter or Check Answer.
+                    </p>
+                </div>
+
+                <!-- Answer Choices Container (Semantic Radio Group) -->
+                <div id="options-container" role="radiogroup" aria-labelledby="question-heading" class="p-6 sm:p-8 flex flex-col gap-3.5 bg-slate-50/70">
+                    <!-- Radio Options injected via JS -->
+                </div>
+
+                <!-- Action Bar (Check Answer / Navigation) -->
+                <div class="p-4 sm:px-8 sm:py-5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <button type="button" id="prev-btn" onclick="prevQuestion()" aria-label="Previous question (Shortcut: Alt plus P)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 font-semibold text-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        <span>Previous</span>
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-3 ml-auto">
+                        <!-- Check Answer Button -->
+                        <button type="button" id="check-btn" onclick="checkAnswer()" disabled class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                            <i class="fa-solid fa-check-circle" aria-hidden="true"></i>
+                            <span>Check Answer</span>
+                        </button>
+
+                        <!-- Next / Finish Button -->
+                        <button type="button" id="next-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm sm:text-base transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                            <span id="next-btn-text">Next Question</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feedback & Detailed Explanation Card (Hidden until checked) -->
+            <section id="feedback-card" aria-labelledby="feedback-title" class="hidden rounded-3xl border-2 overflow-hidden shadow-md transition-all duration-300">
+                <!-- Result Banner -->
+                <div id="feedback-banner" class="px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div id="feedback-icon" aria-hidden="true" class="w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold shrink-0"></div>
+                        <div>
+                            <h3 id="feedback-title" tabindex="-1" class="text-lg sm:text-xl font-extrabold tracking-tight focus:outline-none focus-visible:ring-4 focus-visible:ring-white rounded">Correct!</h3>
+                            <p id="feedback-subtitle" class="text-sm font-medium opacity-95"></p>
+                        </div>
+                    </div>
+                    <span id="correct-letter-badge" class="px-3.5 py-1.5 rounded-xl font-bold text-sm uppercase tracking-wide">
+                        Correct Answer: Option A
+                    </span>
+                </div>
+
+                <!-- Detailed Explanation Body -->
+                <div class="p-6 sm:p-8 bg-white">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                        <i class="fa-solid fa-lightbulb text-amber-600 text-sm" aria-hidden="true"></i>
+                        <span>Detailed Explanation</span>
+                    </div>
+                    <div id="explanation-content" class="space-y-4 text-slate-800 text-base sm:text-lg leading-relaxed">
+                        <!-- Paragraphs injected via JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Quiz Summary / End Screen (Hidden by default) -->
+        <section id="summary-view" aria-labelledby="summary-heading" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 text-center max-w-2xl mx-auto w-full my-auto">
+            <div class="w-20 h-20 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner" aria-hidden="true">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 id="summary-heading" tabindex="-1" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-lg">Session Complete!</h2>
+            <p class="text-slate-600 mb-8">Here is your performance summary on CompTIA Core 1 Module 1.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8">
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase text-slate-600 mb-1">Score</div>
+                    <div id="summary-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">0/0</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase text-emerald-800 mb-1">Accuracy</div>
+                    <div id="summary-percent" class="text-2xl sm:text-3xl font-extrabold text-emerald-800">0%</div>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase text-rose-800 mb-1">Missed</div>
+                    <div id="summary-missed" class="text-2xl sm:text-3xl font-extrabold text-rose-800">0</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button type="button" id="review-missed-btn" onclick="reviewMissedQuestions()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Review Missed Questions</span>
+                </button>
+                <button type="button" onclick="restartQuiz(false)" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i>
+                    <span>Restart All Questions</span>
+                </button>
+                <button type="button" onclick="restartQuiz(true)" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm transition flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+                    <span>Shuffle & Restart</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Accessible Keyboard Shortcuts Dialog -->
+    <div id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h2 id="shortcuts-modal-title" class="text-lg font-bold text-slate-900">Keyboard & Screen Reader Shortcuts</h2>
+                <button type="button" onclick="closeShortcutsModal()" aria-label="Close shortcuts dialog" class="w-9 h-9 rounded-xl hover:bg-slate-200 text-slate-700 flex items-center justify-center transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3 text-sm text-slate-800">
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Move between & select options</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Up / Down / Left / Right</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Directly select Option A, B, C, or D</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">A, B, C, D or 1–4</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Check selected answer</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Enter or Space</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Go to Next Question</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Alt + N</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Go to Previous Question</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Alt + P</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                    <span class="font-medium">Close open dialog</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Escape</kbd>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+                <button type="button" onclick="closeShortcutsModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accessible Manage & Import Questions Modal -->
+    <div id="manage-modal" role="dialog" aria-modal="true" aria-labelledby="manage-modal-title" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center" aria-hidden="true">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <h2 id="manage-modal-title" class="text-lg font-bold text-slate-900">Manage Classroom Question Bank</h2>
+                        <p class="text-xs text-slate-600">Auto-saved locally in your browser • Preloaded with CompTIA Core 1 Module 1</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeManageModal()" aria-label="Close question bank manager" class="w-9 h-9 rounded-xl hover:bg-slate-200 text-slate-700 flex items-center justify-center transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!-- Modal Navigation Tabs -->
+            <div role="tablist" aria-label="Question bank management sections" class="flex border-b border-slate-200 px-6 bg-white gap-6 text-sm font-semibold overflow-x-auto">
+                <button type="button" role="tab" aria-selected="true" aria-controls="modal-tab-list" onclick="switchModalTab('list')" id="tab-btn-list" class="py-3.5 border-b-2 border-indigo-600 text-indigo-700 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-list-ol mr-1.5" aria-hidden="true"></i>Question List (<span id="modal-q-count">30</span>)
+                </button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="modal-tab-bulk" onclick="switchModalTab('bulk')" id="tab-btn-bulk" class="py-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-file-import mr-1.5" aria-hidden="true"></i>Bulk Import (Text / JSON)
+                </button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="modal-tab-single" onclick="switchModalTab('single')" id="tab-btn-single" class="py-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-plus-circle mr-1.5" aria-hidden="true"></i>Add Single Question
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-6 overflow-y-auto flex-grow space-y-6">
+
+                <!-- TAB 1: QUESTION LIST & BACKUP -->
+                <div id="modal-tab-list" role="tabpanel" aria-labelledby="tab-btn-list" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                        <span class="text-sm font-semibold text-slate-700">Manage saved questions or download a backup file:</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="exportQuestionsJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                                <span>Export Backup (.JSON)</span>
+                            </button>
+                            <button type="button" onclick="confirmResetSample()" class="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold transition flex items-center gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                <span>Reset to Default 30 Questions</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inline Reset Confirmation Banner -->
+                    <div id="reset-confirm-box" role="region" aria-label="Confirm reset" class="hidden bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-sm text-rose-900 font-medium">Are you sure? This will restore the original 30 CompTIA Core 1 Module 1 questions.</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="executeResetSample()" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500">Yes, Reset</button>
+                            <button type="button" onclick="cancelResetSample()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">Cancel</button>
+                        </div>
+                    </div>
+
+                    <div id="question-list-container" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                        <!-- Question rows injected via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 2: BULK IMPORT -->
+                <div id="modal-tab-bulk" role="tabpanel" aria-labelledby="tab-btn-bulk" class="hidden space-y-4">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-sm text-indigo-950">
+                        <div class="font-bold mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-indigo-700" aria-hidden="true"></i>
+                            <span>Smart Bulk Importer</span>
+                        </div>
+                        <p class="text-indigo-900 text-xs sm:text-sm leading-relaxed">
+                            Paste additional questions below separated by <code class="bg-white px-1.5 py-0.5 rounded font-mono text-xs border border-indigo-300">---</code> OR paste a JSON array. Click <strong>"Load Format Template"</strong> to see an example.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="insertBulkTemplate()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                                <i class="fa-solid fa-paste mr-1" aria-hidden="true"></i>Load Format Template
+                            </button>
+                            <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer focus-within:ring-4 focus-within:ring-indigo-500">
+                                <i class="fa-solid fa-upload mr-1" aria-hidden="true"></i>Upload .JSON / .TXT File
+                                <input type="file" accept=".json,.txt" onchange="handleFileUpload(event)" class="sr-only">
+                            </label>
+                        </div>
+                        <fieldset class="flex items-center gap-3 text-xs">
+                            <legend class="sr-only">Import Mode</legend>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
+                                <input type="radio" name="importMode" value="append" checked class="text-indigo-600 focus:ring-indigo-500">
+                                <span>Append to existing</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
+                                <input type="radio" name="importMode" value="replace" class="text-indigo-600 focus:ring-indigo-500">
+                                <span>Replace all</span>
+                            </label>
+                        </fieldset>
+                    </div>
+
+                    <div>
+                        <label for="bulk-input-area" class="sr-only">Paste formatted questions or JSON array</label>
+                        <textarea id="bulk-input-area" rows="9" placeholder="Paste your formatted questions or JSON array here..." class="w-full rounded-2xl border border-slate-300 p-4 text-sm font-mono focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 bg-slate-50"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="processBulkImport()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                            <i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i>
+                            <span>Import Questions</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 3: ADD SINGLE QUESTION -->
+                <div id="modal-tab-single" role="tabpanel" aria-labelledby="tab-btn-single" class="hidden space-y-4">
+                    <div>
+                        <label for="single-q-text" class="block text-xs font-bold uppercase text-slate-700 mb-1">Question Prompt *</label>
+                        <textarea id="single-q-text" rows="2" placeholder="Enter your question here..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="single-opt-a" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option A *</label>
+                            <input id="single-opt-a" type="text" placeholder="Choice A" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="single-opt-b" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option B *</label>
+                            <input id="single-opt-b" type="text" placeholder="Choice B" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="single-opt-c" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option C *</label>
+                            <input id="single-opt-c" type="text" placeholder="Choice C" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="single-opt-d" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option D *</label>
+                            <input id="single-opt-d" type="text" placeholder="Choice D" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="single-correct" class="block text-xs font-bold uppercase text-slate-700 mb-1">Correct Answer *</label>
+                            <select id="single-correct" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm font-bold bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                                <option value="A">Option A</option>
+                                <option value="B">Option B</option>
+                                <option value="C">Option C</option>
+                                <option value="D">Option D</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="single-explanation" class="block text-xs font-bold uppercase text-slate-700 mb-1">Detailed Explanation (Supports multiple paragraphs)</label>
+                        <textarea id="single-explanation" rows="4" placeholder="Explain why the correct answer is right and why the other options are incorrect..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="addSingleQuestion()" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            <span>Add Question to Bank</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-between items-center">
+                <span class="text-xs text-slate-600">Tip: Press Escape anytime to close this dialog.</span>
+                <button type="button" onclick="closeManageModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ALL 30 COMPTIA CORE 1 MODULE 1 QUESTIONS
+        // ==========================================
+        const DEFAULT_QUESTIONS = [
+            {
+                id: 'comptia-m1-q01',
+                question: "A user reports that he is unable to access data on an external hard drive. You investigate the problem and determine that the USB cable connection to the hard drive is damaged. You replace the cable.\nWhich of the following actions should you take next?",
+                options: {
+                    A: "Document the problem and solution.",
+                    B: "Test the solution.",
+                    C: "Determine if escalation is necessary.",
+                    D: "Create an action plan."
+                },
+                correct: "B",
+                explanation: `After replacing the USB cable, the next logical step is to test whether the solution resolved the issue. Testing ensures that the external hard drive is now accessible and functioning as expected. This aligns with the troubleshooting methodology, which emphasizes verifying full-system functionality after implementing a solution.
+
+While documentation is a critical step in the troubleshooting process, it is not the immediate next step after replacing the USB cable. According to the methodology, documentation should occur after verifying that the solution works and the issue is resolved. This ensures that the documentation reflects the complete resolution process, including any lessons learned or preventive measures implemented.
+
+Determining if escalation is necessary is a step taken when the problem cannot be resolved or if the issue requires expertise or resources beyond your scope. Since the problem has been addressed by replacing the USB cable, escalation is not relevant at this stage. Testing the solution comes first to confirm that escalation is unnecessary.
+
+Creating an action plan is a step that occurs earlier in the troubleshooting process before implementing a solution. It involves planning the steps to resolve the problem. Since the cable has already been replaced, the action plan has already been executed, and the next step is to test the solution to ensure it worked.`
+            },
+            {
+                id: 'comptia-m1-q02',
+                question: "Which of the following is a key consideration when applying Best Practice Methodology in troubleshooting?",
+                options: {
+                    A: "Resolving the consequences or impact of the problem is more important than solving the original cause.",
+                    B: "Always prioritize the original cause of the problem over its consequences.",
+                    C: "Troubleshooting should only focus on the symptoms of the problem.",
+                    D: "Problems affecting a single user should always take priority over issues with wider impact."
+                },
+                correct: "A",
+                explanation: `From a business perspective, resolving the consequences or impact of the problem is more critical than addressing the original cause. For example, providing a user with a replacement workstation to restore productivity is often prioritized over diagnosing the root cause of a faulty hard drive.
+
+Resolving the consequences or impact of the problem is more important than solving the original cause. Focusing solely on the root cause without addressing the immediate impact could delay restoring functionality and productivity.
+
+Troubleshooting involves understanding the causes, symptoms, and consequences of a problem. Focusing solely on symptoms without identifying the root cause or addressing the consequences would result in incomplete troubleshooting.
+
+Problems should be prioritized based on their severity and impact. Issues with wider impact, such as a data center losing power, would take precedence over problems affecting a single user.`
+            },
+            {
+                id: 'comptia-m1-q03',
+                question: "Why is it important to consider the context of Best Practice Methodology when troubleshooting IT issues?",
+                options: {
+                    A: "To ensure that the troubleshooting process is aligned with business priorities and the severity of the problem.",
+                    B: "To focus exclusively on identifying the root cause of the problem, regardless of its impact.",
+                    C: "To avoid documenting the troubleshooting process, as it is not relevant to resolving the issue.",
+                    D: "To prioritize hardware issues over software issues in all troubleshooting scenarios."
+                },
+                correct: "A",
+                explanation: `Troubleshooting should be conducted in the context of Best Practice Methodology, which includes prioritizing problems based on their severity and business impact. For example, addressing a data center outage would take precedence over a single user's hard drive failure.
+
+Resolving the consequences or impact of the problem is often more important than identifying the root cause. Focusing solely on the root cause without considering the business impact could delay restoring functionality.
+
+Documentation is important throughout the troubleshooting process. Proper documentation ensures that findings, actions, and outcomes are recorded for future reference and knowledge sharing.
+
+Prioritizing hardware over software issues universally is normally not part of the troubleshooting process. Instead, the troubleshooting process emphasizes prioritizing issues based on their severity and impact, regardless of whether they are hardware or software-related.`
+            },
+            {
+                id: 'comptia-m1-q04',
+                question: "A technician is troubleshooting a faulty hard drive that is causing a single user's workstation to crash. At the same time, the company experiences a network outage affecting multiple departments.\nBased on Best Practice Methodology, what should the technician do?",
+                options: {
+                    A: "Prioritize the network outage because it has a wider impact on the business.",
+                    B: "Focus on the faulty hard drive because it was reported first.",
+                    C: "Address both issues simultaneously to ensure neither is delayed.",
+                    D: "Prioritize the hard drive issue because it is a hardware problem, which is typically more critical."
+                },
+                correct: "A",
+                explanation: `Problems should be prioritized based on their severity and impact on the business. A network outage affecting multiple departments has a broader impact than a single user's faulty hard drive, making it a higher priority.
+
+Prioritizing issues based on the order in which they are reported is not a normal approach in the troubleshooting process. Instead, the process stresses the importance of addressing issues based on their severity and business impact, which makes the network outage a higher priority.
+
+Attempting to address both issues simultaneously may dilute resources and delay resolving the more critical issue. Because the process prioritizes issues based on their impact, focusing on the network outage first would be important.
+
+The troubleshooting process emphasizes prioritizing based on the severity and business impact of the issue, which, in this case, makes the network outage more critical.`
+            },
+            {
+                id: 'comptia-m1-q05',
+                question: "A hardware technician is following CompTIA's troubleshooting model for diagnosing a monitor with a squiggly screen. The technician suspects the monitor screen is squiggly because it is located directly under a fluorescent light.\nWhat is the next step the technician should take?",
+                options: {
+                    A: "Identify the problem.",
+                    B: "Test the theory.",
+                    C: "Establish a plan of action.",
+                    D: "Verify full system functionality."
+                },
+                correct: "B",
+                explanation: `The technician has established a theory of probable cause, so the next step in CompTIA's troubleshooting methodology is to test the theory to determine the cause.
+
+The first step in CompTIA's troubleshooting methodology is to identify the problem by gathering information from the user and inquiring about environmental or infrastructure changes.
+
+The second step of CompTIA's troubleshooting methodology is to establish a theory of probable cause and, if necessary, conduct external or internal research based on symptoms.
+
+To verify full-system functionality and, if applicable, implement preventive measures is the fifth step of CompTIA's troubleshooting methodology.`
+            },
+            {
+                id: 'comptia-m1-q06',
+                question: "As an IT technician for your company, you have been notified that the Windows domain does not seem to be functioning properly. Being familiar with domains, you are fairly confident you know what the issue is. But just to be safe, you take the applicable time to gather additional information and to identify what, if anything, has changed.\nWhich of the following is the BEST next step?",
+                options: {
+                    A: "Create a hypothesis.",
+                    B: "Gather information.",
+                    C: "Identify what has changed.",
+                    D: "Determine the appropriate fix."
+                },
+                correct: "A",
+                explanation: `According to the troubleshooting methodology, after gathering information and identifying any changes, the next step is to establish a theory of probable cause (or create a hypothesis). In this scenario, you have already gathered additional information and identified any changes, so the logical next step is to use that information to form a hypothesis about what might be causing the issue. This step allows you to focus your troubleshooting efforts on testing the most likely causes of the problem.
+
+Gathering information is a critical first step in the troubleshooting process, but in this scenario, it has already been completed. The problem has been identified, and additional information has been gathered to understand the issue better. Since this step is already done, the next step is to create a hypothesis based on the information collected.
+
+Identifying what has changed is another important step in the troubleshooting process, but it typically occurs alongside or immediately after gathering information. In this scenario, you have already taken the time to gather information and identify any changes, so this step has already been completed. The next step is to use that information to create a hypothesis about the probable cause of the issue.
+
+Determining the appropriate fix is a step that occurs later in the troubleshooting process after creating a hypothesis and testing it to confirm the cause of the problem. Jumping directly to determining the fix without first creating and testing a hypothesis could lead to applying the wrong solution or overlooking the root cause of the issue. The methodology emphasizes a systematic approach to ensure the problem is resolved effectively.`
+            },
+            {
+                id: 'comptia-m1-q07',
+                question: "You've just installed a new USB card reader on your Windows computer. Every time you perform a certain action using the card reader, you get an error message that you've never seen before.\nWhich of the following actions should you perform FIRST?",
+                options: {
+                    A: "Check the manufacturer's website for information about the error.",
+                    B: "Replace the card reader with a new device.",
+                    C: "Install the device on another computer.",
+                    D: "Uninstall the device and then reinstall it."
+                },
+                correct: "A",
+                explanation: `According to the troubleshooting methodology, when encountering an unfamiliar error, one of the first steps is to conduct research to gather more information about the issue. The manufacturer's website is a reliable source for troubleshooting information, including error codes, known issues, and potential fixes. By checking the website, you can determine whether the error is a known problem and whether there are specific steps or updates to resolve it. This aligns with the methodology's emphasis on using external resources to diagnose and address problems.
+
+Replacing the card reader is a drastic step that should only be taken after confirming that the device itself is faulty. According to the troubleshooting methodology, you should first gather information and test potential solutions before assuming that the hardware is defective. Jumping directly to replacing the device without performing any research or testing could result in unnecessary costs and effort if the issue is software-related or easily fixable.
+
+Installing the device on another computer is a valid troubleshooting step to determine whether the issue is specific to the original computer or the card reader itself. However, this step is not the first action to take. Before testing the device on another computer, it is more efficient to research the error message to see if it is a known issue with a documented solution. This approach saves time and avoids unnecessary hardware testing if the problem can be resolved through software or configuration changes.
+
+Uninstalling and reinstalling the device is a troubleshooting step that can resolve issues caused by improper installation or driver conflicts. However, this action should not be the first step. According to the methodology, you should first gather information about the error to determine whether reinstallation is necessary. If the error is a known issue with a specific fix, reinstalling the device without addressing the root cause may not resolve the problem.`
+            },
+            {
+                id: 'comptia-m1-q08',
+                question: "Why is it important to establish and test a theory during the troubleshooting process?",
+                options: {
+                    A: "To systematically identify the probable cause of the problem and confirm it through testing.",
+                    B: "To immediately implement a solution without wasting time on unnecessary steps.",
+                    C: "To focus solely on the symptoms of the problem without considering possible causes.",
+                    D: "To avoid consulting external resources or other technicians during the troubleshooting process."
+                },
+                correct: "A",
+                explanation: `Establishing and testing a theory is a systematic approach to diagnosing a problem. By identifying probable causes and confirming them through testing, technicians can efficiently determine the root cause and proceed with an appropriate solution.
+
+It is important to diagnose the problem before implementing a solution. Skipping the step of establishing and testing a theory could lead to incorrect fixes and wasted effort.
+
+It is also important to go beyond symptoms and identify the underlying causes of the problem. Focusing only on symptoms without testing theories would result in incomplete troubleshooting.
+
+The troubleshooting process encourages using research techniques, consulting other technicians, and leveraging external resources when necessary. Collaboration and research are valuable tools for accurately diagnosing and resolving issues.`
+            },
+            {
+                id: 'comptia-m1-q09',
+                question: "A desktop technician was troubleshooting a computer that would not connect to the network and suspected that the network interface card (NIC) was not working. However, when the technician tested the NIC, it was working.\nWhat should the technician do next?",
+                options: {
+                    A: "Establish a new theory.",
+                    B: "Implement a plan of action.",
+                    C: "Test the theory.",
+                    D: "Implement preventive measures."
+                },
+                correct: "A",
+                explanation: `The technician would establish a new theory as the tests they made or research they conducted proved that their original theory was incorrect.
+
+Once the technician had a reliable theory of probable cause, then they would need to implement a plan of action by repairing or replacing the equipment or implementing a workaround.
+
+The technician cannot test the theory until after they have established a new theory about why the computer cannot connect to the network.
+
+The technician would implement preventive measures after they corrected the issue. This means eliminating any factors that could cause the problem to reoccur.`
+            },
+            {
+                id: 'comptia-m1-q10',
+                question: "You are the manager in charge of maintaining desktop computers. A user reports that she can't turn her computer on. After some investigation, you find that the power supply is malfunctioning.\nWhich of the following actions should you perform next?",
+                options: {
+                    A: "Create an action plan.",
+                    B: "Determine whether escalation is required.",
+                    C: "Fix the problem.",
+                    D: "Document the problem."
+                },
+                correct: "A",
+                explanation: `The next action you should take is to create an action plan and account for your proposed plan's side effects. Identifying the effects ahead of time helps you put measures into place to eliminate or reduce any potential negative consequences.
+
+Escalation is not necessary because you're already in charge of managing and maintaining the desktop computers.
+
+Fix the problem only after creating the action plan and identifying possible effects.
+
+Document the problem and the solution after the problem has been fixed and the solution has been verified.`
+            },
+            {
+                id: 'comptia-m1-q11',
+                question: "You are a first-line desktop support technician. A user reports that he cannot access several network files. After some investigation, you determine that the problem is with a network server.\nWhich of the following actions should you perform next?",
+                options: {
+                    A: "Determine if escalation is needed.",
+                    B: "Create an action plan.",
+                    C: "Fix the problem.",
+                    D: "Document the problem."
+                },
+                correct: "A",
+                explanation: `After you identify the most probable cause, escalate the problem if it is beyond your ability to fix or your scope of management. For example, the problem might be on the network server configuration, which you are not authorized to correct. When forwarding the problem to someone else, be sure to describe the nature of the problem, the actions you've already taken, and the symptoms that lead you to believe the problem is outside of your area of responsibility.
+
+If you've decided that escalation is not necessary, create an action plan that includes the fix and identifies possible side effects of implementing it.
+
+After you've implemented the solution, verify that it works and that there were no unforeseen consequences.
+
+Finally, document the problem and the solution.`
+            },
+            {
+                id: 'comptia-m1-q12',
+                question: "What is the primary purpose of escalating an issue during the troubleshooting process?",
+                options: {
+                    A: "To involve senior staff or external resources when the problem cannot be resolved at the current level.",
+                    B: "To immediately replace faulty hardware without further testing.",
+                    C: "To skip basic troubleshooting steps and focus on advanced diagnostics.",
+                    D: "To document the problem for future reference without attempting to resolve it."
+                },
+                correct: "A",
+                explanation: `The purpose of escalation is to seek assistance from senior staff, subject matter experts, or external resources when the problem cannot be resolved after thorough troubleshooting. Escalation ensures that the issue is addressed efficiently without wasting time or resources.
+
+Replacing hardware without proper testing is not part of the escalation process. Escalation involves seeking additional expertise or resources, not making assumptions about the cause of the problem.
+
+Escalation occurs after basic and intermediate troubleshooting steps have been completed. Skipping steps is not aligned with the systematic approach outlined in the troubleshooting methodology.
+
+While documentation is important, the purpose of escalation is to resolve the issue, not just to record it. Documentation supports the escalation process by providing a clear record of what has been attempted so far.`
+            },
+            {
+                id: 'comptia-m1-q13',
+                question: "While you are answering help desk calls, a field customer calls and complains that he cannot print to a workgroup laser printer.\nWhich of the following should be the first question you ask?",
+                options: {
+                    A: "Have you checked the cables?",
+                    B: "Have you rebooted the printer?",
+                    C: "Have you ever successfully printed to that printer?",
+                    D: "Have you rebooted and chosen safe mode?"
+                },
+                correct: "C",
+                explanation: `According to the troubleshooting methodology, the first step is to identify the problem by gathering information from the user. Asking whether the user has ever successfully printed to the printer helps determine whether the issue is new or recurring. This question provides critical context about whether the problem is related to the user's setup, permissions, or a recent change, and it helps narrow down the scope of the investigation.
+
+While checking the cables is an important step in diagnosing printer issues, it is not the first question to ask. According to the troubleshooting methodology, the process begins with gathering information from the user to understand the context of the problem. Asking about the cables assumes a specific cause without first identifying the history or scope of the issue. This step would come later, after gathering initial information.
+
+Rebooting the printer is a potential troubleshooting step, but it is not the first question to ask. Before taking action, the methodology emphasizes understanding the problem by asking questions to gather relevant details. Rebooting the printer may not be necessary if the issue is related to user access, configuration, or network connectivity, which can only be determined after asking initial diagnostic questions.
+
+This question is not relevant to the specific issue of printing to a workgroup laser printer. Safe mode is typically used for troubleshooting operating system issues, not printer connectivity or functionality. Asking this question would not align with the methodology's focus on gathering relevant and targeted information about the specific problem at hand.`
+            },
+            {
+                id: 'comptia-m1-q14',
+                question: "A user reports that her system is running slowly when saving files. You determine that you'll need to upgrade her hard disk. You identify the components that are required and schedule the repair for later that afternoon.\nWhich of the following steps have you forgotten in your troubleshooting process?",
+                options: {
+                    A: "Perform a backup.",
+                    B: "Implement the solution.",
+                    C: "Verify system functionality.",
+                    D: "Create an action plan."
+                },
+                correct: "A",
+                explanation: `You need to perform a backup before making changes. The backup could be used to restore current settings or data in the event of additional issues resulting from the troubleshooting process.
+
+Implementing the solution should only be done after performing the backup.
+
+Verifying and documenting the solution occurs after the problem has been resolved.
+
+You've already established a probable cause and created an action plan.`
+            },
+            {
+                id: 'comptia-m1-q15',
+                question: "A user reports that she can't send print jobs to a specific printer. You are able to reproduce the problem on the user's computer.\nWhich of the following actions should you perform next?",
+                options: {
+                    A: "Establish a plan of action.",
+                    B: "Determine whether anything has changed.",
+                    C: "Establish the most probable cause.",
+                    D: "Determine if escalation is necessary."
+                },
+                correct: "B",
+                explanation: `According to the troubleshooting methodology, identifying the problem involves gathering information about recent changes to the system or environment. Changes, such as updates, configuration modifications, or hardware adjustments, are often the root cause of technical issues. By asking whether anything has changed, you can narrow down potential causes and proceed with testing a theory to resolve the issue.
+
+Establishing a plan of action is a step that occurs later in the troubleshooting process, after identifying the problem and determining the probable cause. At this point in the scenario, the problem has been reproduced, but the root cause has not yet been identified. Before creating a plan of action, it is necessary to gather more information, such as determining if any changes have occurred that might explain the issue.
+
+Establishing the most probable cause is an important step in the troubleshooting process, but it comes after gathering sufficient information about the problem. In this scenario, determining whether anything has changed is a prerequisite to identifying the probable cause. Without understanding the context of the issue, it would be premature to establish a probable cause.
+
+Determining if escalation is necessary is a step taken when the problem cannot be resolved or requires additional expertise or resources. In this scenario, escalation is not yet relevant because the problem is still being investigated. The next step is to gather more information (e.g., whether anything has changed) to better understand the issue before considering escalation.`
+            },
+            {
+                id: 'comptia-m1-q16',
+                question: "You are responsible for managing client workstations for your company. A frantic user calls you one morning exclaiming, \"Nothing is working!\"\nWhich of the following actions should you perform FIRST?",
+                options: {
+                    A: "Identify the problem.",
+                    B: "Establish a theory.",
+                    C: "Establish a plan of action.",
+                    D: "Back up the system."
+                },
+                correct: "A",
+                explanation: `According to the troubleshooting methodology, the first step in resolving any issue is to identify the problem. This involves gathering information from the user, understanding the symptoms, and determining the impact of the issue. In this scenario, the user's exclamation of "Nothing is working!" is vague, so you need to ask targeted questions to clarify what exactly is not working and gather details about the situation. This step is critical to ensure that you understand the problem before proceeding with further troubleshooting steps.
+
+Establishing a theory of probable cause is an important step in the troubleshooting process, but it comes after identifying the problem. Without first understanding the scope and details of the issue, it would be premature to establish a theory. You cannot hypothesize about the cause of the problem until you have gathered sufficient information from the user and other sources.
+
+Establishing a plan of action is a step that occurs later in the troubleshooting process, after identifying the problem and determining the probable cause. In this scenario, since the problem has not yet been clearly defined, it is too early to create a plan of action. The methodology emphasizes the importance of fully understanding the issue before moving to the planning and resolution stages.
+
+Backing up the system is a precautionary step that is typically performed before making changes to the system during the troubleshooting process. However, it is not the first action to take. Before deciding whether a backup is necessary, you need to identify the problem and understand the nature of the issue. Backing up the system without first identifying the problem could waste time or overlook critical details.`
+            },
+            {
+                id: 'comptia-m1-q17',
+                question: "As an IT technician for your company, you are in the process of setting up several servers in your network. During the process, one of the servers was misconfigured and is having trouble synchronizing information with the other servers.\nWhich of the following is the BEST next step?",
+                options: {
+                    A: "Gather information.",
+                    B: "Identify what has changed.",
+                    C: "Create a hypothesis.",
+                    D: "Implement the fix."
+                },
+                correct: "A",
+                explanation: `According to the troubleshooting methodology, the first step in resolving any issue is to gather information to identify the problem. In this scenario, the server is misconfigured and having trouble synchronizing information, but the exact nature of the misconfiguration and its impact is not yet clear. Gathering information involves asking questions, reviewing logs, and understanding the symptoms of the issue. This step is critical to ensure that you have enough context to proceed with diagnosing and resolving the problem effectively.
+
+Identifying what has changed is an important part of the troubleshooting process, but it typically comes after gathering initial information about the problem. Once you have a clear understanding of the issue, you can then investigate whether any recent changes (e.g., configuration updates, software installations, or network modifications) might have caused the problem. In this scenario, jumping directly to identifying changes without first gathering information could lead to overlooking key details about the issue.
+
+Creating a hypothesis (or establishing a theory of probable cause) is a step that occurs after gathering information and identifying potential changes or symptoms. Without sufficient information about the problem, it would be premature to create a hypothesis. The troubleshooting methodology emphasizes the importance of fully understanding the issue before attempting to determine its cause.
+
+Implementing the fix is a step that occurs much later in the troubleshooting process, after gathering information, identifying the problem, establishing a theory, and testing the theory to confirm the cause. In this scenario, implementing a fix without first understanding the problem could result in applying the wrong solution or causing additional issues. The methodology stresses the importance of a systematic approach to problem-solving.`
+            },
+            {
+                id: 'comptia-m1-q18',
+                question: "When implementing a plan of action to resolve a problem, what is the best first step to take according to the troubleshooting methodology?",
+                options: {
+                    A: "Ignore the vendor's instructions and rely on personal experience.",
+                    B: "Refer to the vendor's instructions for guidance.",
+                    C: "Skip directly to verifying full-system functionality.",
+                    D: "Escalate the issue to senior technical staff immediately."
+                },
+                correct: "B",
+                explanation: `The troubleshooting methodology emphasizes referring to the vendor's instructions as a best practice when implementing a plan of action. Vendor documentation often contains specific steps or recommendations for resolving issues, ensuring that the solution is both effective and aligned with the product's design.
+
+Ignoring vendor instructions can lead to improper fixes or even exacerbate the problem. While personal experience is valuable, it should complement, not replace, the guidance provided by the vendor.
+
+Verifying full-system functionality is a later step in the troubleshooting process. Before verification, the plan of action must be implemented to resolve the issue.
+
+Escalation is only necessary if the problem cannot be resolved after following the troubleshooting steps, including implementing a plan of action. It is not the first step in this phase of the process.`
+            },
+            {
+                id: 'comptia-m1-q19',
+                question: "You are troubleshooting a workstation that is experiencing frequent crashes. After identifying the problem and testing your theory, you determine that the issue is caused by outdated graphics card drivers.\nWhat should you do next to implement a plan of action to resolve the problem?",
+                options: {
+                    A: "Download and install the latest graphics card drivers from the manufacturer's website.",
+                    B: "Escalate the issue to senior technical staff for further investigation.",
+                    C: "Replace the graphics card with a new one without consulting any documentation.",
+                    D: "Perform a full system backup before making any changes to the workstation."
+                },
+                correct: "A",
+                explanation: `Implementing a plan of action involves resolving the identified issue. In this case, updating the graphics card drivers is the appropriate action to address the problem. Referring to the manufacturer's website ensures that the correct and most up-to-date drivers are used, aligning with the troubleshooting methodology.
+
+Escalation is only necessary if the problem cannot be resolved after following the troubleshooting steps. Since the issue has already been identified and a solution is clear, escalation is not required in this scenario.
+
+Replacing the hardware without first attempting to resolve the issue through software updates (such as updating drivers) is premature and may result in unnecessary costs. Additionally, skipping vendor documentation goes against best practices.
+
+While performing a backup is a good practice during the initial stages of troubleshooting, it is not the next step in implementing a plan of action in this scenario. The problem has already been identified, and the focus should now be on resolving it by updating the drivers.`
+            },
+            {
+                id: 'comptia-m1-q20',
+                question: "A user reports that their computer is running extremely slow after a recent software update. You identify the problem as insufficient memory (RAM) to handle the new software requirements. After testing your theory and confirming the cause, what should you do next to implement a plan of action?",
+                options: {
+                    A: "Install additional RAM in the computer following the manufacturer's installation guide.",
+                    B: "Advise the user to uninstall the software and stop using it entirely.",
+                    C: "Escalate the issue to the software vendor for further assistance.",
+                    D: "Reboot the computer multiple times to see if the issue resolves itself."
+                },
+                correct: "A",
+                explanation: `Implementing a plan of action involves resolving the identified issue. In this case, adding more RAM is the appropriate solution to meet the software's requirements. Referring to the manufacturer's installation guide ensures the upgrade is performed correctly and safely.
+
+Uninstalling the software does not resolve the root cause of the issue (insufficient RAM). The goal of troubleshooting is to fix the problem, not to avoid it by removing the software.
+
+The issue has already been identified, and a solution is clear. Escalation is unnecessary unless the problem cannot be resolved or requires external expertise, which is not the case here.
+
+Rebooting the computer does not address the root cause of the problem (insufficient RAM). While rebooting can sometimes resolve temporary issues, it is not a valid solution for hardware limitations.`
+            },
+            {
+                id: 'comptia-m1-q21',
+                question: "You are troubleshooting a network printer that is not responding to print jobs. After identifying the problem and testing your theory, you determine that the issue is caused by an outdated firmware version on the printer.\nBefore implementing a plan of action to update the firmware, what should you analyze to ensure the solution is appropriate?",
+                options: {
+                    A: "Confirm whether the firmware update is compatible with the printer model and network environment.",
+                    B: "Immediately proceed with the firmware update without checking for compatibility.",
+                    C: "Analyze whether the printer can be replaced with a newer model instead of updating the firmware.",
+                    D: "Check if other users are experiencing similar issues and wait for them to report the problem before taking action."
+                },
+                correct: "A",
+                explanation: `Analyzing compatibility is a critical step before implementing a firmware update. Ensuring that the update is suitable for the printer model and network environment prevents potential issues, such as bricking the device or introducing new problems. This aligns with the troubleshooting methodology, which emphasizes careful planning and adherence to vendor instructions.
+
+Skipping the compatibility analysis can lead to serious issues, such as rendering the printer inoperable. Implementing a plan of action requires careful consideration of all potential risks and ensuring the solution is appropriate.
+
+Replacing the printer is not a necessary step at this stage. The issue has already been identified as an outdated firmware problem, and updating the firmware is a more cost-effective and efficient solution.
+
+Waiting for other users to report the issue delays the resolution unnecessarily. The problem has already been identified, and the focus should be on implementing the solution after analyzing its appropriateness.`
+            },
+            {
+                id: 'comptia-m1-q22',
+                question: "When troubleshooting a computer problem, what is the purpose of \"Questioning the Obvious\"?",
+                options: {
+                    A: "To identify and eliminate non-causes systematically.",
+                    B: "To escalate the issue to senior technical staff immediately.",
+                    C: "To focus only on software-related issues.",
+                    D: "To skip basic checks and move directly to complex diagnostics."
+                },
+                correct: "A",
+                explanation: `"Questioning the Obvious" involves systematically identifying and eliminating potential non-causes to isolate the actual issue. This method ensures that simple and obvious causes are not overlooked, which can save time and effort in the troubleshooting process.
+
+"Questioning the Obvious" is a step in the troubleshooting process that occurs before escalation. Escalation is only recommended when the problem cannot be resolved after thorough investigation and testing.
+
+"Questioning the Obvious" applies to both hardware and software issues. It involves systematically checking all potential causes, regardless of whether they are hardware or software-related.
+
+"Questioning the Obvious" emphasizes the importance of performing basic checks first. Skipping these checks could lead to overlooking simple solutions and wasting time on unnecessary complex diagnostics.`
+            },
+            {
+                id: 'comptia-m1-q23',
+                question: "A user reports that their desktop computer will not power on. You begin troubleshooting by \"Questioning the Obvious.\"\nWhich of the following actions would be the MOST appropriate first step?",
+                options: {
+                    A: "Check if the power cable is securely connected to both the computer and the power outlet.",
+                    B: "Replace the computer's power supply unit with a new one.",
+                    C: "Open the computer case and inspect the motherboard for physical damage.",
+                    D: "Escalate the issue to senior technical staff for further investigation."
+                },
+                correct: "A",
+                explanation: `"Questioning the Obvious" involves starting with simple and obvious checks. Ensuring that the power cable is properly connected is a basic step that could resolve the issue without requiring more complex diagnostics.
+
+Replacing the power supply unit is a more advanced troubleshooting step. Before taking such action, you should perform basic checks, such as verifying the power cable connection, to rule out simpler causes.
+
+Inspecting the motherboard is a more detailed diagnostic step that should only be performed after ruling out simpler, more obvious causes like power cable issues or a faulty outlet.
+
+Escalation is only necessary if the problem cannot be resolved after performing basic troubleshooting steps. "Questioning the Obvious" focuses on addressing simple potential causes before involving senior staff.`
+            },
+            {
+                id: 'comptia-m1-q24',
+                question: "A user reports that their laptop is not connecting to the office Wi-Fi network. As part of \"Questioning the Obvious,\" which of the following actions should you take first?",
+                options: {
+                    A: "Verify that the Wi-Fi is enabled on the laptop.",
+                    B: "Reinstall the laptop's network drivers.",
+                    C: "Replace the office Wi-Fi router with a new one.",
+                    D: "Escalate the issue to the network infrastructure team."
+                },
+                correct: "A",
+                explanation: `"Questioning the Obvious" involves checking simple and obvious potential causes first. Ensuring that the Wi-Fi is enabled on the laptop is a basic step that could immediately resolve the issue without requiring more complex troubleshooting.
+
+Reinstalling network drivers is a more advanced troubleshooting step. Before taking such action, you should check simpler causes, such as whether the Wi-Fi is enabled on the laptop.
+
+Replacing the router is an extreme step that should only be considered after ruling out all other potential causes, including basic checks like verifying the laptop's Wi-Fi settings.
+
+Escalation is only necessary if the problem cannot be resolved after performing basic troubleshooting steps. "Questioning the Obvious" focuses on addressing simple potential causes before involving other teams.`
+            },
+            {
+                id: 'comptia-m1-q25',
+                question: "A user reports that their external monitor is not displaying anything when connected to their laptop. After verifying that the monitor is powered on and the cable is securely connected, you decide to \"Question the Obvious\" further.\nWhich of the following actions would best help you analyze the issue and isolate the cause?",
+                options: {
+                    A: "Test the monitor with a different laptop.",
+                    B: "Replace the monitor's HDMI cable with a new one without further testing.",
+                    C: "Escalate the issue to the hardware support team for further investigation.",
+                    D: "Assume the monitor is defective and recommend purchasing a new one."
+                },
+                correct: "A",
+                explanation: `Testing the monitor with a different laptop allows you to analyze and isolate the issue. If the monitor works with another laptop, the problem is likely with the original laptop. If it does not work, the issue is likely with the monitor or the cable. This step helps you systematically eliminate potential causes.
+
+Replacing the cable without testing does not analyze the issue systematically. While a faulty cable could be the cause, testing the monitor with another laptop first would provide more information and help isolate the problem.
+
+Escalation should only occur after you have analyzed the issue and ruled out simpler causes. Testing the monitor with another laptop is a logical next step before involving another team.
+
+Assuming the monitor is defective without further analysis is premature. Testing the monitor with another laptop or testing the cable would provide more evidence to support such a conclusion. "Questioning the Obvious" requires a systematic approach to eliminate potential causes before making assumptions.`
+            },
+            {
+                id: 'comptia-m1-q26',
+                question: "A desktop technician just fixed an issue where a computer would not connect to a network and verified that the computer is communicating with the network again.\nWhat should the technician do now that will help with future troubleshooting efforts?",
+                options: {
+                    A: "Document findings.",
+                    B: "Test the theory.",
+                    C: "Establish a plan of action.",
+                    D: "Refer to vendor instructions."
+                },
+                correct: "A",
+                explanation: `The technician should document the findings which is very useful for future troubleshooting. Technicians can see if the same solution applies to future problems fitting into the same category.
+
+After the technician has established a theory about an issue, they will test the theory to see if it corrects and resolves the issue.
+
+After a technician has determined the best solution to an issue, they must devise a plan of action to put the solution in place and assess the resources, time, and cost required.
+
+If a technician is completing troubleshooting steps under instruction from the vendor's support service, they must make sure they properly understand the steps they are taking.`
+            },
+            {
+                id: 'comptia-m1-q27',
+                question: "A user reports that the projector in the conference room has display issues when it is connected to his laptop. After identifying the cause and completely resolving the issue, the projector displays the images perfectly both on his laptop and on the projector.\nWhich of the following troubleshooting strategies should you perform next?",
+                options: {
+                    A: "Identify the problem.",
+                    B: "Establish what has changed.",
+                    C: "Document the solution.",
+                    D: "Test the solution."
+                },
+                correct: "C",
+                explanation: `According to the troubleshooting methodology, after verifying that the solution has resolved the issue and the system is functioning properly, the next step is to document the findings, actions taken, and the outcome. Documenting the solution ensures that there is a record of the issue and its resolution, which can be used for future reference, training, or preventing similar problems. This step is critical for maintaining an organized and efficient troubleshooting process.
+
+Identifying the problem is the first step in the troubleshooting process, where you gather information about the issue and its symptoms. In this scenario, the problem has already been identified, and the issue has been completely resolved. Therefore, this step is no longer relevant. The next step should focus on finalizing the troubleshooting process, such as documenting the solution.
+
+Establishing what has changed is part of the initial stages of troubleshooting, where you investigate whether any recent changes in the environment, system, or configuration might have caused the issue. Since the problem has already been resolved and the projector is functioning perfectly, this step has already been completed earlier in the process and does not need to be revisited.
+
+Testing the solution is a step that occurs immediately after implementing a fix to verify that the issue has been resolved. In this scenario, the solution has already been tested, as the projector is confirmed to be displaying images perfectly. Since the testing step is complete, the next step is to document the solution.`
+            },
+            {
+                id: 'comptia-m1-q28',
+                question: "Which of the following is a benefit of good documentation?",
+                options: {
+                    A: "It saves time and money in troubleshooting problems.",
+                    B: "It eliminates the need to troubleshoot problems.",
+                    C: "It reduces hardware maintenance.",
+                    D: "It reduces hardware replacement requirements."
+                },
+                correct: "A",
+                explanation: `By keeping adequate documentation, you can reduce the time and money spent troubleshooting.
+
+While documentation can help reduce troubleshooting, it can never completely eliminate it.
+
+Documentation helps you know when regular maintenance of hardware is required but does not eliminate maintenance.
+
+Documentation helps you plan for hardware updates but does not reduce the requirements to replace the hardware.`
+            },
+            {
+                id: 'comptia-m1-q29',
+                question: "A user reports that her monitor has stopped working. While troubleshooting the issue, you discover a bad video card in the system. You replace the card and connect the monitor cable to the card.\nWhich of the following actions should you perform NEXT in your troubleshooting strategy?",
+                options: {
+                    A: "Explain what you did to fix the problem.",
+                    B: "Document the solution.",
+                    C: "Test the solution.",
+                    D: "Implement preventative measures."
+                },
+                correct: "C",
+                explanation: `According to the troubleshooting methodology, after implementing a fix (in this case, replacing the video card and reconnecting the monitor), the next step is to test the solution. Testing ensures that the replacement video card resolves the issue and that the monitor is now working as expected. This step is critical to verify the success of the fix and to confirm that no additional issues are present.
+
+While explaining what you did to fix the problem is a good practice for user communication, it is not part of the core troubleshooting methodology and is not the next step after replacing the video card. Before explaining the fix to the user, you need to ensure that the solution works by testing it. This ensures that the issue is fully resolved before discussing the resolution with the user.
+
+Documenting the solution is an important step in the troubleshooting process, but it occurs after verifying that the solution has resolved the issue. According to the methodology, documentation should include the findings, actions taken, and the outcome. However, it is premature to document the solution before testing it to confirm that the monitor is functioning properly with the new video card.
+
+Implementing preventative measures is a step that occurs after the solution has been tested and verified. Preventative measures are designed to ensure that the issue does not recur in the future. However, before taking this step, you need to confirm that the immediate problem has been resolved by testing the solution.`
+            },
+            {
+                id: 'comptia-m1-q30',
+                question: "What is the primary purpose of verifying and documenting in the troubleshooting methodology?",
+                options: {
+                    A: "To identify the root cause of the problem.",
+                    B: "To ensure the solution works and record the process for future reference.",
+                    C: "To escalate the issue to senior staff for further investigation.",
+                    D: "To gather information from the user about the problem."
+                },
+                correct: "B",
+                explanation: `Verifying ensures that the implemented solution resolves the issue completely and that the system is functioning as expected. Documenting the findings, actions, and outcomes is essential for creating a reference for future troubleshooting and improving organizational knowledge.
+
+Identifying the root cause is part of the earlier steps in the troubleshooting methodology, such as establishing and testing a theory. Verifying and documenting occur after the solution has been implemented.
+
+Escalation is a step taken when the problem cannot be resolved at the current level. Verifying and documenting occur after the problem has been resolved, not during escalation.
+
+Gathering information from the user is part of the initial step, "Identify the Problem," and not part of the verifying and documenting phase.`
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        const STORAGE_KEY = 'classpulse_comptia_m1_a11y_v1';
+        let questions = [];
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = {}; // Map of questionId -> { selected: 'A', checked: true, isCorrect: true }
+        let projectorMode = false;
+        let lastFocusedBeforeModal = null;
+
+        // ==========================================
+        // 3. SCREEN READER ANNOUNCER HELPERS
+        // ==========================================
+        function announcePolite(message) {
+            const el = document.getElementById('sr-announcer-polite');
+            if (!el) return;
+            el.textContent = '';
+            setTimeout(() => {
+                el.textContent = message;
+            }, 50);
+        }
+
+        function announceAssertive(message) {
+            const el = document.getElementById('sr-announcer-assertive');
+            if (!el) return;
+            el.textContent = '';
+            setTimeout(() => {
+                el.textContent = message;
+            }, 50);
+        }
+
+        // ==========================================
+        // 4. INITIALIZATION & STORAGE
+        // ==========================================
+        function initApp() {
+            loadQuestionsFromStorage();
+            activeQuestions = [...questions];
+            renderQuiz(false);
+            setupGlobalKeyboardShortcuts();
+        }
+
+        function loadQuestionsFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        questions = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to read from localStorage:", err);
+            }
+            questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+            saveQuestionsToStorage();
+        }
+
+        function saveQuestionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+            } catch (err) {
+                showToast("Warning: Could not save to browser storage.", "error");
+            }
+            updateHeaderCounts();
+        }
+
+        function updateHeaderCounts() {
+            document.getElementById('header-total-q').textContent = questions.length;
+            document.getElementById('modal-q-count').textContent = questions.length;
+        }
+
+        // ==========================================
+        // 5. CORE QUIZ RENDERING & ACCESSIBLE INTERACTION
+        // ==========================================
+        function renderQuiz(shouldFocusHeading = false) {
+            updateHeaderCounts();
+            updateScoreUI();
+            populateJumpDropdown();
+
+            if (activeQuestions.length === 0) {
+                activeQuestions = [...questions];
+            }
+
+            const q = activeQuestions[currentIndex];
+            const state = userAnswers[q.id] || { selected: null, checked: false, isCorrect: false };
+            const total = activeQuestions.length;
+
+            // Update Progress Bar & Counter
+            const progressPct = ((currentIndex + 1) / total) * 100;
+            const progressBarEl = document.getElementById('quiz-progressbar');
+            progressBarEl.setAttribute('aria-valuemax', total);
+            progressBarEl.setAttribute('aria-valuenow', currentIndex + 1);
+            progressBarEl.setAttribute('aria-valuetext', `Question ${currentIndex + 1} of ${total}`);
+            document.getElementById('progress-bar-fill').style.width = `${progressPct}%`;
+            document.getElementById('question-counter-badge').textContent = `Question ${currentIndex + 1} of ${total}`;
+            document.getElementById('jump-select').value = currentIndex;
+
+            // Update Status Pill (Answered / Unanswered)
+            const statusPill = document.getElementById('question-status-pill');
+            if (state.checked) {
+                statusPill.classList.remove('hidden');
+                if (state.isCorrect) {
+                    statusPill.className = "px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
+                    statusPill.innerHTML = '<i class="fa-solid fa-check mr-1" aria-hidden="true"></i>Answered Correctly';
+                } else {
+                    statusPill.className = "px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300";
+                    statusPill.innerHTML = '<i class="fa-solid fa-xmark mr-1" aria-hidden="true"></i>Answered Incorrectly';
+                }
+            } else {
+                statusPill.classList.add('hidden');
+            }
+
+            // Render Question Prompt (preserving multi-line spacing cleanly)
+            const qHeadingEl = document.getElementById('question-heading');
+            qHeadingEl.innerHTML = '';
+            const qLines = q.question.split('\n');
+            qLines.forEach((line, i) => {
+                const span = document.createElement('span');
+                span.className = i > 0 ? 'block mt-2' : 'block';
+                span.textContent = line;
+                qHeadingEl.appendChild(span);
+            });
+            qHeadingEl.className = projectorMode
+                ? "text-2xl sm:text-3xl font-bold text-slate-900 leading-relaxed focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-lg"
+                : "text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-lg";
+
+            // Render Options (Semantic ARIA Radio Group)
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const availableLetters = ['A', 'B', 'C', 'D'].filter(l => Boolean(q.options[l]));
+
+            availableLetters.forEach((letter, idx) => {
+                const isSelected = state.selected === letter;
+                const isCorrectOption = q.correct === letter;
+
+                // Roving tabindex: selected option is tabbable, or first option if none selected
+                const isTabbable = isSelected || (!state.selected && idx === 0);
+
+                let btnClasses = "w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-start gap-4 group focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 ";
+                let badgeClasses = "w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors ";
+                let rightIconHtml = "";
+                let srStatusLabel = "";
+
+                if (!state.checked) {
+                    btnClasses += "cursor-pointer ";
+                    if (isSelected) {
+                        btnClasses += "border-indigo-600 bg-indigo-50/90 shadow-sm";
+                        badgeClasses += "bg-indigo-600 text-white";
+                    } else {
+                        btnClasses += "border-slate-300 bg-white hover:border-indigo-400 hover:bg-slate-50";
+                        badgeClasses += "bg-slate-100 text-slate-800 group-hover:bg-indigo-100 group-hover:text-indigo-800";
+                    }
+                } else {
+                    btnClasses += "cursor-default ";
+                    if (isCorrectOption) {
+                        btnClasses += "border-emerald-600 bg-emerald-50 shadow-sm";
+                        badgeClasses += "bg-emerald-700 text-white";
+                        rightIconHtml = '<i class="fa-solid fa-circle-check text-emerald-700 text-xl ml-auto self-center shrink-0" aria-hidden="true"></i>';
+                        srStatusLabel = isSelected ? ' (Your Selection — Correct Answer)' : ' (Correct Answer)';
+                    } else if (isSelected && !isCorrectOption) {
+                        btnClasses += "border-rose-600 bg-rose-50";
+                        badgeClasses += "bg-rose-700 text-white";
+                        rightIconHtml = '<i class="fa-solid fa-circle-xmark text-rose-700 text-xl ml-auto self-center shrink-0" aria-hidden="true"></i>';
+                        srStatusLabel = ' (Your Incorrect Selection)';
+                    } else {
+                        btnClasses += "border-slate-200 bg-white opacity-75";
+                        badgeClasses += "bg-slate-100 text-slate-600";
+                    }
+                }
+
+                const textSizeClass = projectorMode ? "text-lg sm:text-xl" : "text-base sm:text-lg";
+
+                const optionBtn = document.createElement('button');
+                optionBtn.type = 'button';
+                optionBtn.setAttribute('role', 'radio');
+                optionBtn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                optionBtn.setAttribute('aria-disabled', state.checked ? 'true' : 'false');
+                optionBtn.setAttribute('tabindex', isTabbable ? '0' : '-1');
+                optionBtn.dataset.letter = letter;
+                optionBtn.className = btnClasses;
+
+                optionBtn.onclick = () => {
+                    if (!state.checked) {
+                        selectOption(letter, false);
+                    }
+                };
+
+                // Arrow key navigation & Enter/Space handling inside radio group
+                optionBtn.onkeydown = (e) => handleRadioKeyDown(e, availableLetters, idx, state.checked);
+
+                optionBtn.innerHTML = `
+                    <span class="${badgeClasses}" aria-hidden="true">${letter}</span>
+                    <span class="${textSizeClass} font-medium text-slate-900 leading-snug pt-1">
+                        <span class="sr-only">Option ${letter}: </span>${escapeHTML(q.options[letter])}<span class="sr-only">${srStatusLabel}</span>
+                    </span>
+                    ${rightIconHtml}
+                `;
+                optionsContainer.appendChild(optionBtn);
+            });
+
+            // Navigation & Check Buttons
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            const checkBtn = document.getElementById('check-btn');
+            checkBtn.disabled = !state.selected || state.checked;
+            checkBtn.classList.toggle('hidden', state.checked);
+
+            const nextBtnText = document.getElementById('next-btn-text');
+            if (currentIndex === total - 1) {
+                nextBtnText.textContent = "Finish & Summary";
+            } else {
+                nextBtnText.textContent = "Next Question";
+            }
+
+            // Render Feedback & Detailed Explanation Card
+            renderFeedbackCard(q, state);
+
+            // Announce & move focus cleanly to question heading on question navigation
+            if (shouldFocusHeading) {
+                const cleanPrompt = q.question.replace(/\n+/g, ' ');
+                const statusInfo = state.checked
+                    ? (state.isCorrect ? ' Already answered correctly.' : ` Already answered incorrectly. Correct answer is Option ${q.correct}.`)
+                    : '';
+                announcePolite(`Question ${currentIndex + 1} of ${total}: ${cleanPrompt}${statusInfo}`);
+                requestAnimationFrame(() => {
+                    qHeadingEl.focus();
+                });
+            }
+        }
+
+        function handleRadioKeyDown(e, availableLetters, currentOptionIdx, isChecked) {
+            const key = e.key;
+
+            if (key === 'ArrowDown' || key === 'ArrowRight') {
+                e.preventDefault();
+                const nextIdx = (currentOptionIdx + 1) % availableLetters.length;
+                const nextLetter = availableLetters[nextIdx];
+                if (!isChecked) {
+                    selectOption(nextLetter, true);
+                } else {
+                    focusRadioButton(nextLetter);
+                }
+            } else if (key === 'ArrowUp' || key === 'ArrowLeft') {
+                e.preventDefault();
+                const prevIdx = (currentOptionIdx - 1 + availableLetters.length) % availableLetters.length;
+                const prevLetter = availableLetters[prevIdx];
+                if (!isChecked) {
+                    selectOption(prevLetter, true);
+                } else {
+                    focusRadioButton(prevLetter);
+                }
+            } else if (key === ' ' || key === 'Enter') {
+                e.preventDefault();
+                const letter = availableLetters[currentOptionIdx];
+                if (!isChecked) {
+                    const q = activeQuestions[currentIndex];
+                    const current = userAnswers[q.id];
+                    if (current && current.selected === letter && key === 'Enter') {
+                        // Pressing Enter on an already-selected radio option submits/checks answer
+                        checkAnswer();
+                    } else {
+                        selectOption(letter, true);
+                    }
+                }
+            }
+        }
+
+        function focusRadioButton(letter) {
+            const target = document.querySelector(`#options-container [data-letter="${letter}"]`);
+            if (target) target.focus();
+        }
+
+        function selectOption(letter, shouldFocusRadio = false) {
+            const q = activeQuestions[currentIndex];
+            const current = userAnswers[q.id];
+            if (current && current.checked) return;
+
+            userAnswers[q.id] = {
+                selected: letter,
+                checked: false,
+                isCorrect: false
+            };
+            renderQuiz(false);
+            if (shouldFocusRadio) {
+                focusRadioButton(letter);
+            }
+        }
+
+        function checkAnswer() {
+            const q = activeQuestions[currentIndex];
+            const current = userAnswers[q.id];
+            if (!current || !current.selected || current.checked) return;
+
+            const isCorrect = current.selected === q.correct;
+            userAnswers[q.id] = {
+                selected: current.selected,
+                checked: true,
+                isCorrect: isCorrect
+            };
+
+            renderQuiz(false);
+
+            // Build concise spoken summary + explanation lead-in for screen readers
+            const paragraphs = (q.explanation || '').trim().split(/\n\s*\n/);
+            const primaryExplanation = paragraphs[0] || '';
+            const correctOptionText = q.options[q.correct] || '';
+
+            const spokenResult = isCorrect
+                ? `Correct! You selected Option ${current.selected}: ${correctOptionText}. ${primaryExplanation}`
+                : `Incorrect. You selected Option ${current.selected}. The correct answer is Option ${q.correct}: ${correctOptionText}. ${primaryExplanation}`;
+
+            announceAssertive(spokenResult);
+
+            // Move focus to the feedback heading so screen readers immediately read the result and detailed breakdown
+            requestAnimationFrame(() => {
+                const feedbackHeading = document.getElementById('feedback-title');
+                const feedbackEl = document.getElementById('feedback-card');
+                if (feedbackEl && !feedbackEl.classList.contains('hidden')) {
+                    feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+                if (feedbackHeading) {
+                    feedbackHeading.focus();
+                }
+            });
+        }
+
+        function renderFeedbackCard(q, state) {
+            const card = document.getElementById('feedback-card');
+            if (!state.checked) {
+                card.classList.add('hidden');
+                return;
+            }
+
+            card.classList.remove('hidden');
+            const banner = document.getElementById('feedback-banner');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const subtitle = document.getElementById('feedback-subtitle');
+            const badge = document.getElementById('correct-letter-badge');
+
+            if (state.isCorrect) {
+                card.className = "rounded-3xl border-2 border-emerald-600 overflow-hidden shadow-md transition-all duration-300";
+                banner.className = "px-6 py-4 bg-emerald-700 text-white flex flex-wrap items-center justify-between gap-2";
+                icon.className = "w-9 h-9 rounded-full bg-white text-emerald-700 flex items-center justify-center text-lg font-bold shrink-0";
+                icon.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+                title.textContent = "Correct!";
+                subtitle.textContent = "Great job! You selected the right answer.";
+                badge.className = "px-3.5 py-1.5 rounded-xl bg-emerald-800 text-white font-bold text-sm uppercase tracking-wide";
+            } else {
+                card.className = "rounded-3xl border-2 border-rose-600 overflow-hidden shadow-md transition-all duration-300";
+                banner.className = "px-6 py-4 bg-rose-700 text-white flex flex-wrap items-center justify-between gap-2";
+                icon.className = "w-9 h-9 rounded-full bg-white text-rose-700 flex items-center justify-center text-lg font-bold shrink-0";
+                icon.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+                title.textContent = "Incorrect!";
+                subtitle.textContent = `You selected Option ${state.selected}. Review the breakdown below.`;
+                badge.className = "px-3.5 py-1.5 rounded-xl bg-rose-800 text-white font-bold text-sm uppercase tracking-wide";
+            }
+
+            badge.textContent = `Correct Answer: Option ${q.correct}`;
+
+            // Format multi-paragraph explanation cleanly
+            const expContainer = document.getElementById('explanation-content');
+            expContainer.innerHTML = '';
+            const explanationText = (q.explanation || "No explanation provided for this question.").trim();
+            const paragraphs = explanationText.split(/\n\s*\n/);
+
+            const textSize = projectorMode ? "text-lg sm:text-xl" : "text-base sm:text-lg";
+            paragraphs.forEach((para, idx) => {
+                const p = document.createElement('p');
+                p.className = `${textSize} leading-relaxed ${idx === 0 ? 'font-medium text-slate-900 bg-slate-50 p-4 rounded-2xl border border-slate-200' : 'text-slate-800 pl-3 border-l-4 border-slate-300'}`;
+                p.textContent = para.trim();
+                expContainer.appendChild(p);
+            });
+        }
+
+        function updateScoreUI() {
+            let correctCount = 0;
+            let checkedCount = 0;
+
+            activeQuestions.forEach(q => {
+                const ans = userAnswers[q.id];
+                if (ans && ans.checked) {
+                    checkedCount++;
+                    if (ans.isCorrect) correctCount++;
+                }
+            });
+
+            document.getElementById('live-score').textContent = correctCount;
+            document.getElementById('answered-count').textContent = checkedCount;
+        }
+
+        // ==========================================
+        // 6. GLOBAL KEYBOARD SHORTCUTS
+        // ==========================================
+        function setupGlobalKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                // Close modals on Escape
+                if (e.key === 'Escape') {
+                    if (!document.getElementById('manage-modal').classList.contains('hidden')) {
+                        closeManageModal();
+                        return;
+                    }
+                    if (!document.getElementById('shortcuts-modal').classList.contains('hidden')) {
+                        closeShortcutsModal();
+                        return;
+                    }
+                }
+
+                // Trap focus inside open modals
+                if (!document.getElementById('manage-modal').classList.contains('hidden')) {
+                    trapModalFocus(e, document.getElementById('manage-modal'));
+                    return;
+                }
+                if (!document.getElementById('shortcuts-modal').classList.contains('hidden')) {
+                    trapModalFocus(e, document.getElementById('shortcuts-modal'));
+                    return;
+                }
+
+                // Ignore shortcuts when typing inside inputs/textareas/selects
+                const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+                // Ignore if summary screen is active
+                if (document.getElementById('quiz-view').classList.contains('hidden')) return;
+
+                // Alt+N = Next Question, Alt+P = Previous Question
+                if (e.altKey && (e.key === 'n' || e.key === 'N')) {
+                    e.preventDefault();
+                    nextQuestion();
+                    return;
+                }
+                if (e.altKey && (e.key === 'p' || e.key === 'P')) {
+                    e.preventDefault();
+                    prevQuestion();
+                    return;
+                }
+
+                // Direct option selection shortcuts: A/B/C/D or 1/2/3/4 (when no modifier keys pressed)
+                if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+                    const keyUpper = e.key.toUpperCase();
+                    const keyMap = { 'A': 'A', '1': 'A', 'B': 'B', '2': 'B', 'C': 'C', '3': 'C', 'D': 'D', '4': 'D' };
+                    if (keyMap[keyUpper]) {
+                        const q = activeQuestions[currentIndex];
+                        const state = userAnswers[q.id];
+                        if (!state || !state.checked) {
+                            e.preventDefault();
+                            selectOption(keyMap[keyUpper], true);
+                        }
+                    }
+                }
+            });
+        }
+
+        function trapModalFocus(e, modalEl) {
+            if (e.key !== 'Tab') return;
+            const focusable = Array.from(modalEl.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+                .filter(el => el.offsetParent !== null);
+            if (focusable.length === 0) return;
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+
+        // ==========================================
+        // 7. NAVIGATION, SHUFFLE & SUMMARY SCREEN
+        // ==========================================
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuiz(true);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuiz(true);
+            } else {
+                showSummaryScreen();
+            }
+        }
+
+        function jumpToQuestion(indexStr) {
+            const idx = parseInt(indexStr, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < activeQuestions.length) {
+                currentIndex = idx;
+                renderQuiz(true);
+            }
+        }
+
+        function populateJumpDropdown() {
+            const select = document.getElementById('jump-select');
+            select.innerHTML = '';
+            activeQuestions.forEach((q, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                const ans = userAnswers[q.id];
+                let statusText = '';
+                if (ans && ans.checked) {
+                    statusText = ans.isCorrect ? ' (Correct)' : ' (Incorrect)';
+                }
+                const shortTitle = q.question.length > 35 ? q.question.substring(0, 35) + '...' : q.question;
+                opt.textContent = `Question ${idx + 1}${statusText} — ${shortTitle}`;
+                select.appendChild(opt);
+            });
+            select.value = currentIndex;
+        }
+
+        function shuffleQuestions() {
+            for (let i = activeQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeQuestions[i], activeQuestions[j]] = [activeQuestions[j], activeQuestions[i]];
+            }
+            currentIndex = 0;
+            renderQuiz(true);
+            showToast("Question order shuffled.", "info");
+        }
+
+        function toggleProjectorMode() {
+            projectorMode = !projectorMode;
+            const btn = document.getElementById('toggle-projector-btn');
+            btn.setAttribute('aria-pressed', projectorMode ? 'true' : 'false');
+            if (projectorMode) {
+                btn.classList.add('bg-indigo-50', 'border-indigo-400', 'text-indigo-800');
+                showToast("Projector Large Text enabled.", "info");
+            } else {
+                btn.classList.remove('bg-indigo-50', 'border-indigo-400', 'text-indigo-800');
+                showToast("Projector Large Text disabled.", "info");
+            }
+            renderQuiz(false);
+        }
+
+        function showSummaryScreen() {
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('summary-view').classList.remove('hidden');
+
+            let correct = 0;
+            let missed = 0;
+            const total = activeQuestions.length;
+
+            activeQuestions.forEach(q => {
+                const ans = userAnswers[q.id];
+                if (ans && ans.checked && ans.isCorrect) {
+                    correct++;
+                } else {
+                    missed++;
+                }
+            });
+
+            const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('summary-score').textContent = `${correct}/${total}`;
+            document.getElementById('summary-percent').textContent = `${percent}%`;
+            document.getElementById('summary-missed').textContent = missed;
+
+            const reviewBtn = document.getElementById('review-missed-btn');
+            if (missed === 0) {
+                reviewBtn.classList.add('hidden');
+            } else {
+                reviewBtn.classList.remove('hidden');
+            }
+
+            const summaryHeading = document.getElementById('summary-heading');
+            announcePolite(`Session complete! You scored ${correct} out of ${total}, which is ${percent} percent, with ${missed} missed questions.`);
+            requestAnimationFrame(() => {
+                summaryHeading.focus();
+            });
+        }
+
+        function reviewMissedQuestions() {
+            const missedList = activeQuestions.filter(q => {
+                const ans = userAnswers[q.id];
+                return !(ans && ans.checked && ans.isCorrect);
+            });
+
+            if (missedList.length === 0) return;
+
+            missedList.forEach(q => {
+                delete userAnswers[q.id];
+            });
+
+            activeQuestions = missedList;
+            currentIndex = 0;
+
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(true);
+            showToast(`Reviewing ${missedList.length} missed question(s).`, "info");
+        }
+
+        function restartQuiz(shouldShuffle) {
+            userAnswers = {};
+            activeQuestions = [...questions];
+            if (shouldShuffle) {
+                for (let i = activeQuestions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [activeQuestions[i], activeQuestions[j]] = [activeQuestions[j], activeQuestions[i]];
+                }
+            }
+            currentIndex = 0;
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(true);
+            showToast(shouldShuffle ? "Quiz shuffled and restarted." : "Quiz restarted.", "info");
+        }
+
+        // ==========================================
+        // 8. ACCESSIBLE MODALS (MANAGE & SHORTCUTS)
+        // ==========================================
+        function openShortcutsModal() {
+            lastFocusedBeforeModal = document.activeElement;
+            const modal = document.getElementById('shortcuts-modal');
+            modal.classList.remove('hidden');
+            const closeBtn = modal.querySelector('button');
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeShortcutsModal() {
+            document.getElementById('shortcuts-modal').classList.add('hidden');
+            if (lastFocusedBeforeModal) lastFocusedBeforeModal.focus();
+        }
+
+        function openManageModal() {
+            lastFocusedBeforeModal = document.activeElement;
+            const modal = document.getElementById('manage-modal');
+            modal.classList.remove('hidden');
+            renderQuestionListInModal();
+            const closeBtn = modal.querySelector('button');
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeManageModal() {
+            document.getElementById('manage-modal').classList.add('hidden');
+            cancelResetSample();
+            if (lastFocusedBeforeModal) lastFocusedBeforeModal.focus();
+        }
+
+        function switchModalTab(tabName) {
+            ['list', 'bulk', 'single'].forEach(name => {
+                const tabEl = document.getElementById(`modal-tab-${name}`);
+                const btnEl = document.getElementById(`tab-btn-${name}`);
+                if (name === tabName) {
+                    tabEl.classList.remove('hidden');
+                    btnEl.setAttribute('aria-selected', 'true');
+                    btnEl.className = "py-3.5 border-b-2 border-indigo-600 text-indigo-700 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500";
+                } else {
+                    tabEl.classList.add('hidden');
+                    btnEl.setAttribute('aria-selected', 'false');
+                    btnEl.className = "py-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500";
+                }
+            });
+            if (tabName === 'list') {
+                renderQuestionListInModal();
+            }
+        }
+
+        function insertBulkTemplate() {
+            const template = `Q: What protocol translates domain names like example.com into IP addresses?
+A: DHCP
+B: DNS
+C: ARP
+D: ICMP
+Answer: B
+Explanation: DNS (Domain Name System) resolves human-readable domain names into IP addresses.
+
+DHCP assigns IP addresses automatically to devices on a network.
+
+ARP maps IP addresses to physical MAC addresses on a local network.
+---
+Q: Which port does HTTPS use by default for secure web traffic?
+A: 21
+B: 25
+C: 80
+D: 443
+Answer: D
+Explanation: HTTPS uses TCP port 443 to encrypt web traffic using TLS/SSL.
+
+Port 80 is used for unencrypted HTTP traffic.`;
+            document.getElementById('bulk-input-area').value = template;
+            showToast("Format template loaded into text box.", "info");
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('bulk-input-area').value = e.target.result;
+                showToast(`Loaded "${file.name}". Click Import Questions to apply.`, "info");
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function processBulkImport() {
+            const rawText = document.getElementById('bulk-input-area').value.trim();
+            if (!rawText) {
+                showToast("Please paste questions or load a template first.", "error");
+                return;
+            }
+
+            let imported = [];
+
+            if (rawText.startsWith('[') || rawText.startsWith('{')) {
+                try {
+                    const parsed = JSON.parse(rawText);
+                    const arr = Array.isArray(parsed) ? parsed : [parsed];
+                    arr.forEach((item, idx) => {
+                        if (item.question && item.options && item.correct) {
+                            imported.push({
+                                id: item.id || `q-${Date.now()}-${idx}`,
+                                question: String(item.question).trim(),
+                                options: {
+                                    A: String(item.options.A || '').trim(),
+                                    B: String(item.options.B || '').trim(),
+                                    C: String(item.options.C || '').trim(),
+                                    D: String(item.options.D || '').trim(),
+                                },
+                                correct: String(item.correct).trim().toUpperCase().charAt(0),
+                                explanation: String(item.explanation || '').trim()
+                            });
+                        }
+                    });
+                } catch (e) {
+                    showToast("Invalid JSON format. Check brackets and quotes.", "error");
+                    return;
+                }
+            } else {
+                const blocks = rawText.split(/\n-{3,}\n/);
+                blocks.forEach((block, idx) => {
+                    const lines = block.trim().split('\n');
+                    let qText = '';
+                    let optA = '', optB = '', optC = '', optD = '';
+                    let correct = '';
+                    let expLines = [];
+                    let inExplanation = false;
+
+                    lines.forEach(line => {
+                        const trimmed = line.trim();
+                        if (inExplanation) {
+                            expLines.push(line);
+                        } else if (/^(Q:|Question:|\d+[\.\)])\s*/i.test(trimmed) && !qText) {
+                            qText = trimmed.replace(/^(Q:|Question:|\d+[\.\)])\s*/i, '').trim();
+                        } else if (/^A[\.\):]\s*/i.test(trimmed)) {
+                            optA = trimmed.replace(/^A[\.\):]\s*/i, '').trim();
+                        } else if (/^B[\.\):]\s*/i.test(trimmed)) {
+                            optB = trimmed.replace(/^B[\.\):]\s*/i, '').trim();
+                        } else if (/^C[\.\):]\s*/i.test(trimmed)) {
+                            optC = trimmed.replace(/^C[\.\):]\s*/i, '').trim();
+                        } else if (/^D[\.\):]\s*/i.test(trimmed)) {
+                            optD = trimmed.replace(/^D[\.\):]\s*/i, '').trim();
+                        } else if (/^(Answer|Correct):\s*/i.test(trimmed)) {
+                            correct = trimmed.replace(/^(Answer|Correct):\s*/i, '').trim().toUpperCase().charAt(0);
+                        } else if (/^Explanation:\s*/i.test(trimmed)) {
+                            inExplanation = true;
+                            const firstExp = trimmed.replace(/^Explanation:\s*/i, '').trim();
+                            if (firstExp) expLines.push(firstExp);
+                        } else if (!qText && trimmed.length > 0) {
+                            qText = trimmed;
+                        }
+                    });
+
+                    if (qText && optA && optB && ['A', 'B', 'C', 'D'].includes(correct)) {
+                        imported.push({
+                            id: `q-${Date.now()}-${idx}`,
+                            question: qText,
+                            options: { A: optA, B: optB, C: optC, D: optD },
+                            correct: correct,
+                            explanation: expLines.join('\n').trim()
+                        });
+                    }
+                });
+            }
+
+            if (imported.length === 0) {
+                showToast("Could not detect valid questions. Check the format template.", "error");
+                return;
+            }
+
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            if (mode === 'replace') {
+                questions = imported;
+                userAnswers = {};
+                currentIndex = 0;
+            } else {
+                questions = [...questions, ...imported];
+            }
+
+            activeQuestions = [...questions];
+            saveQuestionsToStorage();
+            document.getElementById('bulk-input-area').value = '';
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(false);
+            renderQuestionListInModal();
+            showToast(`Successfully imported ${imported.length} question(s).`, "success");
+        }
+
+        function addSingleQuestion() {
+            const qText = document.getElementById('single-q-text').value.trim();
+            const optA = document.getElementById('single-opt-a').value.trim();
+            const optB = document.getElementById('single-opt-b').value.trim();
+            const optC = document.getElementById('single-opt-c').value.trim();
+            const optD = document.getElementById('single-opt-d').value.trim();
+            const correct = document.getElementById('single-correct').value;
+            const explanation = document.getElementById('single-explanation').value.trim();
+
+            if (!qText || !optA || !optB) {
+                showToast("Please enter a question and at least Options A and B.", "error");
+                return;
+            }
+
+            const newQ = {
+                id: `q-${Date.now()}`,
+                question: qText,
+                options: { A: optA, B: optB, C: optC, D: optD },
+                correct: correct,
+                explanation: explanation
+            };
+
+            questions.push(newQ);
+            activeQuestions = [...questions];
+            saveQuestionsToStorage();
+
+            document.getElementById('single-q-text').value = '';
+            document.getElementById('single-opt-a').value = '';
+            document.getElementById('single-opt-b').value = '';
+            document.getElementById('single-opt-c').value = '';
+            document.getElementById('single-opt-d').value = '';
+            document.getElementById('single-explanation').value = '';
+
+            currentIndex = activeQuestions.length - 1;
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(false);
+            showToast("Question added to your bank.", "success");
+        }
+
+        function renderQuestionListInModal() {
+            const container = document.getElementById('question-list-container');
+            container.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const row = document.createElement('div');
+                row.className = "p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3";
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-xs">Question ${idx + 1}</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs">Answer: ${q.correct}</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-900 truncate">${escapeHTML(q.question)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="jumpFromModal(${idx})" aria-label="View Question ${idx + 1}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-semibold focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                            View
+                        </button>
+                        <button type="button" onclick="deleteQuestion(${idx})" aria-label="Delete Question ${idx + 1}" class="p-2 rounded-lg text-rose-700 hover:bg-rose-100 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500">
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function jumpFromModal(idx) {
+            activeQuestions = [...questions];
+            currentIndex = idx;
+            closeManageModal();
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(true);
+        }
+
+        function deleteQuestion(idx) {
+            if (questions.length <= 1) {
+                showToast("You must keep at least 1 question in the bank.", "error");
+                return;
+            }
+            const removed = questions.splice(idx, 1)[0];
+            delete userAnswers[removed.id];
+            activeQuestions = [...questions];
+            if (currentIndex >= activeQuestions.length) {
+                currentIndex = Math.max(0, activeQuestions.length - 1);
+            }
+            saveQuestionsToStorage();
+            renderQuestionListInModal();
+            renderQuiz(false);
+            showToast(`Deleted Question ${idx + 1}.`, "info");
+        }
+
+        function exportQuestionsJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `comptia_core1_module1_${questions.length}_questions.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Backup JSON downloaded.", "success");
+        }
+
+        function confirmResetSample() {
+            const box = document.getElementById('reset-confirm-box');
+            box.classList.remove('hidden');
+            const confirmBtn = box.querySelector('button');
+            if (confirmBtn) confirmBtn.focus();
+        }
+
+        function cancelResetSample() {
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+        }
+
+        function executeResetSample() {
+            questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+            activeQuestions = [...questions];
+            userAnswers = {};
+            currentIndex = 0;
+            saveQuestionsToStorage();
+            cancelResetSample();
+            renderQuestionListInModal();
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(false);
+            showToast("Reset to all 30 default CompTIA Core 1 Module 1 questions.", "info");
+        }
+
+        // ==========================================
+        // 9. UTILITIES & ACCESSIBLE TOAST NOTIFICATIONS
+        // ==========================================
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'info') {
+            // Announce every toast notification cleanly to screen readers
+            announcePolite(message);
+
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            let colors = "bg-slate-900 text-white";
+            let icon = "fa-circle-info";
+            if (type === 'success') {
+                colors = "bg-emerald-700 text-white";
+                icon = "fa-circle-check";
+            } else if (type === 'error') {
+                colors = "bg-rose-700 text-white";
+                icon = "fa-circle-exclamation";
+            }
+
+            toast.className = `${colors} px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i><span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Start Application on Load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
